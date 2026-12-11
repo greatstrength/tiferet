@@ -11,7 +11,7 @@ This document defines the canonical GitHub Project field set used across Tiferet
 
 ### Triage fields (set at triage / during the workflow)
 
-- **Status** - workflow state: Ready, then In progress, In review, Done (see [main.md](main.md)). All new issues start at **Ready**, except a Super-TRD parent, which starts at **Backlog**; use blocked-by relationships for dependency ordering rather than Backlog.
+- **Status** - workflow state: Draft, then Ready, In progress, In review, Done (see [main.md](main.md) and [rfp.md](rfp.md)). A new RFP issue starts at **Draft**; its author leaves it there, and the QA Operator moves it to **Ready** at the round's final coherence test. A new TRD issue starts at **Ready**, except a Super-TRD parent, which starts at **Backlog**. Use blocked-by relationships for dependency ordering rather than Backlog.
 - **Priority** - `P0`/`P1`/`P2`; sequence and criticality.
 - **Size** - `XS`-`XL`; fast t-shirt judgment.
 - **Estimate** - numeric story points on a Fibonacci scale; the additive rollup/velocity metric. Kept under GitHub's built-in **Estimate** field name (it stores the point value).
@@ -29,12 +29,22 @@ Milestone, Labels, Repository, Linked pull requests, Assignees, Reviewers, Creat
 
 Status tracks each issue through its lifecycle. Transitions are driven by branch, PR, and merge events and mirror the Per-Issue Workflow in [main.md](main.md):
 
-1. **Ready** - issue created and ready to implement. Set **Priority**, **Size**, and **Estimate** at creation.
-2. **In progress** - work has started / the feature branch is cut. Set the **Start date**.
-3. **In review** - the PR is opened (standalone trunk or Super-TRD child to `main`, proto to the proto branch). Diff comments that require code send status back to **In progress**, then return to **In review**.
-4. **Done** - for an RFP, the proto PR is merged and the issue is closed by hand (proto does not honor `Closes`); for a standalone trunk TRD, the Collaboration Report is posted. Set the **End date** and close the issue. A Super-TRD child is Done and closes when its sub-TRD PR is squash-merged to `main`, through `Closes #<child>`. Neither the children nor the parent get a Collaboration Report. The parent goes In Review once every child is Done, for a final review of the Super-TRD as a whole, then Done. The parent has no PR, so the project administrator closes the parent issue after its final review, once every child issue is closed.
+1. **Draft** - RFP issues only: published and wired, not yet through the QA Operator's final coherence test. The author never moves an RFP out of Draft. Set **Priority**, **Size**, and **Estimate** when the RFP issue is created; a Parent RFP gets Priority only ([RFP parents and children](#rfp-parents-and-children)).
+2. **Ready** - ready to implement. An RFP issue reaches Ready when the QA Operator sets it at the final coherence test; a TRD issue is created at Ready after human approval, with **Priority**, **Size**, and **Estimate** set at creation.
+3. **In progress** - work has started / the feature branch is cut. Set the **Start date**.
+4. **In review** - the PR is opened (standalone trunk or Super-TRD child to `main`, proto to the proto branch). Diff comments that require code send status back to **In progress**, then return to **In review**.
+5. **Done** - for an RFP, the proto PR is merged and the issue is closed by hand (proto does not honor `Closes`); for a standalone trunk TRD, the Collaboration Report is posted. Set the **End date** and close the issue. A Super-TRD child is Done and closes when its sub-TRD PR is squash-merged to `main`, through `Closes #<child>`. Neither the children nor the parent get a Collaboration Report. The parent goes In Review once every child is Done, for a final review of the Super-TRD as a whole, then Done. The parent has no PR, so the project administrator closes the parent issue after its final review, once every child issue is closed.
 
-In short: all new issues start at **Ready**; starting an issue moves it to **In progress**; PR opened, **In review**; PR merged to the branch that closes the issue, **Done** and issue closed (close RFP issues yourself after a proto squash). A Super-TRD parent starts at **Backlog**; the first mover (the agent running a fan-out, or otherwise the first child implementer) moves it to **In progress** before any child branch is cut, and a child cannot be started until the parent is **In progress**. Otherwise **Backlog** is available but not used for new issues - blocked-by relationships communicate dependency ordering without reflecting it in Status.
+In short: a new RFP issue starts at **Draft** and the QA Operator sets **Ready** at the final coherence test; a new TRD issue starts at **Ready**; starting an issue moves it to **In progress**; PR opened, **In review**; PR merged to the branch that closes the issue, **Done** and issue closed (close RFP issues yourself after a proto squash). A Super-TRD parent starts at **Backlog**; the first mover (the agent running a fan-out, or otherwise the first child implementer) moves it to **In progress** before any child branch is cut, and a child cannot be started until the parent is **In progress**. Otherwise **Backlog** is available but not used for new issues - blocked-by relationships communicate dependency ordering without reflecting it in Status.
+
+## RFP parents and children
+
+A Parent RFP and each of its Child RFPs are separate board items ([rfp.md](rfp.md#one-rfp-or-a-parent-and-children)).
+
+- **Children** carry the effort: Priority, Size, and Estimate are set on each child, and each child moves through the Status workflow above on its own.
+- **The parent** carries Priority only. It has no Size and no Estimate, so effort is never counted twice in a milestone rollup. Its **Sub-issues progress** field is the gauge of how far the initiative has come.
+- The parent starts at **Draft** with its children and is set **Ready** together with them at the final coherence test. It moves to **In progress** when its first child starts, to **In review** when its last child is Done, and to **Done** when the project administrator closes it after the umbrella acceptance criteria are confirmed.
+- The parent and its children go on the same milestone, assigned by the maintainer or a QA Operator under the maintainer's grant.
 
 ## Priority
 
@@ -95,7 +105,9 @@ GitHub Milestone is the scope boundary. Title shapes ([binding.md](binding.md)):
 - Proto grouping: `vX.Y.0aN` or `vX.Y.0bN`
 - Trunk release: `vX.Y.Z`
 
-Priority, Size, and Estimate apply to issues on both strands. Reconstruction issues also cite a freeze id in the TRD; that is not a project field.
+RFP issues go on a proto grouping milestone (alpha or beta), and TRD issues go on a trunk release milestone. The PR does not go on a milestone ([process.md](process.md#issues-prs-and-blocking)). Individual contributors do not create, assign, or close milestones; the maintainer, or a QA Operator under the maintainer's grant, assigns the issue ([binding.md](binding.md)).
+
+Priority, Size, and Estimate apply to issues on both strands, except a Parent RFP, which carries no Size or Estimate. An RFP's optional `Intended release` header line is a target the author names; it is not a milestone assignment ([rfp.md](rfp.md#header)). Reconstruction issues also cite a freeze id in the TRD; that is not a project field.
 
 ## Worked Example - Milestone 1 (#28)
 
