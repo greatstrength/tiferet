@@ -42,12 +42,13 @@ Five to eight words after the hyphen is about right. `Domain - Feature Model Con
 
 ## Status on the board
 
+- **Draft** - RFP issues only: published and wired, waiting for the QA Operator's final coherence test ([rfp.md](rfp.md)). The author does not move it.
 - **Ready** - the issue exists and has been triaged (Priority, Size, Estimate).
 - **In Progress** - someone cut a branch or otherwise started. Set the Start date.
 - **In Review** - the PR is open. If a review comment needs code, come back to In Progress, then return to In Review when you push.
 - **Done** - merged, *and* for a standalone TRD the Collaboration Report is on the issue. Set the End date, then close.
 
-New issues start at Ready. If one issue is waiting on another, use blocked-by. Do not park new work in Backlog just to show a dependency. A Super-TRD parent is the exception: it starts at Backlog, then moves Ready, In Progress, In Review, and Done ([process.md](process.md#super-trd)).
+New TRD issues start at Ready; a new RFP issue starts at Draft ([rfp.md](rfp.md)). If one issue is waiting on another, use blocked-by. Do not park new work in Backlog just to show a dependency. A Super-TRD parent is the exception: it starts at Backlog, then moves Ready, In Progress, In Review, and Done ([process.md](process.md#super-trd)).
 
 ## Individual path: one TRD
 

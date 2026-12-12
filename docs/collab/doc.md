@@ -33,8 +33,14 @@ From `main`: `docs-<lowercase-hyphenated-context>`.
 
 If you are adding or updating something under `docs/guides/`, start from the matching genre template in [docs/guides/templates/](../guides/templates/) rather than inventing a sibling from memory. The **`tiferet-guide-docs`** skill is the short version of that advice.
 
+## Core domain documents are analysis
+
+The vision statement and the core-domain distillation are **analysis documents** ([process.md](process.md#analysis-and-design)). Write them for domain experts and expert users. Keep them strictly analytical about the domain: concepts, and non-technical diagrams that explain concepts, are welcome. Do not add technical references, code references, or back-references to RFPs. An RFP may cite a distillation section; a distillation section never cites an RFP.
+
+A Doc PR that edits a core domain document is reviewed on that rule. Technical design belongs in an RFP ([rfp.md](rfp.md)), not here.
+
 ## Distillation on proto is not this stream
 
-When an RFP settles a decision and you fold it into the distillation **on the prototype branch**, that is prototype work. It rides with the RFP, not with a Doc PR on trunk.
+When an RFP settles a decision and you fold it into the distillation **on the prototype branch**, that is prototype work. It rides with the RFP, not with a Doc PR on trunk. The folded text stays analytical and does not name the RFP.
 
 Bringing that distillation onto trunk happens after a catalog freeze - either as a Doc PR, or as part of the reconstruction milestone. Either way, do not introduce proto vocabulary on trunk that the freeze did not name. Trunk should not have to guess.

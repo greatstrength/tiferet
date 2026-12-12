@@ -33,13 +33,13 @@ This is a lens, not a role. The authorizing document is the RFP. Read it. Review
 
 After the shared floor, in order:
 
-1. **The RFP content holds.** Every proposal item and AC is realized as written, and nothing outside the RFP's scope has crept in.
-2. **It aligns with the vision and the distillation.** The result matches the domain's vision statement and the core-domain distillation sections the RFP cites. If the RFP amends the distillation, the amendment is in the same PR.
-3. **Artifacts land appropriately.** The right component, section, and name, but concept outranks cataloging. A name or placement that differs from the RFP while leaving the concept intact is a non-blocking note. A style violation is never a non-blocking note.
+1. **The RFP content holds.** Every proposal item and AC is realized as written, and nothing outside the RFP's scope has crept in. For a single RFP or a Child RFP, the PR implements and passes the test cases named in the RFP's `Test Cases` subsection, in the test modules it names.
+2. **It aligns with the vision and the distillation.** The result matches the domain's vision statement and the core-domain distillation sections the RFP cites. If the RFP amends the distillation, the amendment is in the same PR, stays analytical, and does not name the RFP or its code ([process.md](process.md#analysis-and-design)).
+3. **Artifacts land appropriately.** The right component, section, and name, but concept outranks cataloging. A name or placement that differs from the RFP while leaving the concept intact is a non-blocking note. A style violation is never a non-blocking note. Placement follows the architecture the RFP names in its component metadata: operations over a collection the domain holds sit on the domain root object, standalone functions stay mechanical, and business and integrity rules sit in domain events, never in repositories.
 
-Suggested TRD slicing is out of scope for this review.
+A Child RFP's PR is reviewed against that child's RFP; read the parent for scope and the umbrella criteria only. A Parent RFP has no PR to review. When the last child merges, the umbrella acceptance criteria on the parent are confirmed before the project administrator closes it.
 
-Confirm the PR is GitHub-linked to the RFP issue and is not on the milestone.
+Confirm the PR is GitHub-linked to the RFP issue (a child PR also carries `Refs #<parent>`) and is not on the milestone.
 
 ## Release reviewer
 
@@ -101,7 +101,7 @@ Do not put Collaboration Reports or session notes on the PR. That is what the is
 The review ends with one verdict line, the first line of the review: `Verdict: Approve` or `Verdict: Changes requested`. Approve only when:
 
 - no blocking finding remains and no diff comment is unresolved;
-- the PR is GitHub-linked to its authorizing issue (the RFP, the standalone TRD, or - for a sub-TRD PR - the child and the parent) and is not on a milestone. A Doc PR has no issue; that is not a finding;
+- the PR is GitHub-linked to its authorizing issue (the RFP - for a Child RFP, the child with `Refs #<parent>` - the standalone TRD, or - for a sub-TRD PR - the child and the parent) and is not on a milestone. A Doc PR has no issue; that is not a finding;
 - the PR body's AC checkboxes are checked, each by the reviewer;
 - no tag or version bump rides on the PR;
 - a PR that should land on `main`, including a sub-TRD PR, has base `main`.

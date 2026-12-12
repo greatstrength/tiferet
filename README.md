@@ -197,7 +197,7 @@ You should see the default logger's line for the feature, then the sum:
 
 ## Contributing
 
-We welcome bug reports, documentation improvements, feature ideas, and early adopters.
+We welcome feature requests, enhancements, bug reports, documentation improvements, and early adopters. Feature, enhancement, and bug fix requests are submitted as an RFP (Request for Proposal); see [docs/collab/rfp.md](docs/collab/rfp.md).
 
 To work on Tiferet itself, install it in development mode with the `test` extra, then run the suite:
 
@@ -206,9 +206,9 @@ pip install -e '.[test]'
 pytest
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow: an RFP for prototype work, a TRD for trunk reconstruction or a hotfix, and a Doc PR for docs and skills.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow: an RFP for any feature, enhancement, or bug fix request and for prototype work, a TRD for trunk reconstruction or a hotfix, and a Doc PR for docs and skills.
 
 Questions, feedback, or just want to say hi?  
-Open an issue or reach out via email: andrew@greatstrength.me
+Reach out via email: andrew@greatstrength.me. To request a change, open an RFP.
 
 Let's build software that feels as good as it works.

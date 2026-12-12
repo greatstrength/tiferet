@@ -28,7 +28,7 @@ Trunk and prototype are two independent histories of the same version family. Wh
 
 | You want to… | You submit | It lands on | The guide |
 |---|---|---|---|
-| Test a domain theory | an **RFP** (public contributors welcome if it follows the genre) | the proto branch | [rfp.md](docs/collab/rfp.md) |
+| Request a feature, enhancement, or bug fix, or test a domain theory | an **RFP** (Request for Proposal): one RFP for a small item, a Parent RFP with Child RFPs for an expansive feature; customers and public contributors welcome if it follows the genre | the proto branch | [rfp.md](docs/collab/rfp.md) |
 | Rebuild a frozen catalog, or hotfix a mechanical defect | a **TRD** | `main` | [main.md](docs/collab/main.md), [tech_requirements.md](docs/collab/tech_requirements.md) |
 | Change docs or agent skills | a **Doc PR** - no issue, no TRD | `main` | [doc.md](docs/collab/doc.md) |
 
@@ -42,11 +42,11 @@ Commands used across all of that: [docs/collab/commands.md](docs/collab/commands
 
 An RFP always has an issue. A reconstruction or hotfix always has a TRD issue. A Doc/skills PR has no issue: no milestone, no project-board item, no `Closes #N`. It goes straight from a `docs-<context>` branch to a PR to `main`.
 
-Wire `Depends on` / `Blocks` (RFP header or TRD §7) as GitHub blocked-by when you publish the issue.
+Wire `Depends on` / `Blocks` (RFP header or TRD section 7) as GitHub blocked-by when you publish the issue, and attach each Child RFP to its Parent RFP as a GitHub sub-issue.
 
 ### Specifications
 
-- Prototype: the RFP genre in [rfp.md](docs/collab/rfp.md). No TRD.
+- Prototype: the RFP genre in [rfp.md](docs/collab/rfp.md): three numbered sections (Summary, Proposal, Conclusion), at most three deep. No TRD.
 - Trunk reconstruction: a TRD that cites a **freeze id**. Written in the target language. Never "copy from proto."
 - Trunk hotfix: a TRD marked hotfix. No freeze.
 - In a TRD's Detailed Requirements, each numbered block is one component: Implementation, then Tests. Tests are cases in tester language. Do not paste pytest or YAML. Acceptance Criteria cite the test name and do not restate the case. See [tech_requirements.md](docs/collab/tech_requirements.md).
@@ -85,7 +85,7 @@ Skills live at [`.agents/skills/`](.agents/skills/) and are auto-discovered in t
 
 **Process**
 
-- `tiferet-author-rfp` - draft or amend one RFP; publish the issue; wire blocked-by.
+- `tiferet-author-rfp` - draft or amend one RFP, or a Parent RFP with its Child RFPs; publish the issues; attach sub-issues; wire blocked-by.
 - `tiferet-rfp-session` - implement one published RFP on proto; link the PR to that issue; close the issue after squash.
 - `tiferet-author-trd` - one hotfix or standalone reconstruction TRD (reconstruction needs an existing freeze id).
 - `tiferet-implement-trd` - implement one published TRD, or one Super-TRD child on a PR to `main`.
@@ -103,7 +103,7 @@ Artifact comments (`# ***`, `# **`, `# *`), RST docstrings, commented snippets, 
 
 ## Reporting issues
 
-Use the GitHub issue tracker. Bugs need steps to reproduce and expected versus actual. RFPs need to follow [rfp.md](docs/collab/rfp.md).
+Every request for a feature, an enhancement, or a bug fix is an RFP that follows [rfp.md](docs/collab/rfp.md), filed on the GitHub issue tracker. A bug report is an RFP whose Current State carries the steps to reproduce and the expected versus actual result. The RFP issue is where you hear back: it is accepted or rejected in discovery, and its closing comment names the outcome.
 
 ## License
 

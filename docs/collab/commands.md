@@ -103,6 +103,7 @@ gh project item-edit \
 **Status option IDs** for project #2 (Tiferet Framework):
 
 - Backlog: `f75ad846`
+- Draft: `f60647be`
 - Ready: `08afe404`
 - In Progress: `47fc9ee4`
 - In Review: `4cc61d42`
@@ -116,7 +117,7 @@ gh project item-edit \
 
 **Field IDs and single-select options** for project #2:
 
-- Status: `PVTSSF_lADOCKXjws4A7Y85zgvs_j4` - Backlog `f75ad846`, Ready `08afe404`, In progress `47fc9ee4`, In review `4cc61d42`, Done `98236657`
+- Status: `PVTSSF_lADOCKXjws4A7Y85zgvs_j4` - Backlog `f75ad846`, Draft `f60647be`, Ready `08afe404`, In progress `47fc9ee4`, In review `4cc61d42`, Done `98236657`
 - Priority: `PVTSSF_lADOCKXjws4A7Y85zgvs_no` - P0 `79628723`, P1 `0a877460`, P2 `da944a9c`
 - Size: `PVTSSF_lADOCKXjws4A7Y85zgvs_ns` - XS `eff732af`, S `9592a5a3`, M `9728cbdc`, L `c53df028`, XL `7b141a16`
 - Estimate (number / story points): `PVTF_lADOCKXjws4A7Y85zgvs_nw`
@@ -144,12 +145,17 @@ Field and option IDs are unique per GitHub Project. Record this repo's ids in [b
 
 ## Blocked-by (RFP and TRD graphs)
 
-**Tool availability:** **`gh` CLI** / REST. Mirror RFP `Depends on` / `Blocks` and TRD §7 on the issue.
+**Tool availability:** **`gh` CLI** / REST. Mirror RFP `Depends on` / `Blocks` and TRD section 7 on the issue.
+
+The endpoint takes the blocking issue's integer **database id**, not its issue number. Read the id first, then pass it with `-F` so it is sent as an integer. The blocker may live in another repo of the same owner.
 
 ```bash
-# Mark ISSUE as blocked by BLOCKER (numeric issue numbers).
+# Read the blocker's database id (an integer, not the issue number).
+gh api repos/greatstrength/<blocker-repo>/issues/<blocker-number> --jq .id
+
+# Mark ISSUE as blocked by BLOCKER, using the id from above.
 gh api repos/greatstrength/tiferet/issues/<issue>/dependencies/blocked_by \
-  -f issue_id=<blocker-issue-number>
+  -X POST -F issue_id=<blocker-database-id>
 ```
 
 Do not publish a blocked-by cycle: two or more issues each naming the other's output as a prerequisite. Stop and report. See [process.md](process.md).
@@ -157,6 +163,41 @@ Do not publish a blocked-by cycle: two or more issues each naming the other's ou
 External blockers of a Super-TRD child (a standalone TRD, or any other work outside the parent) are wired on the child and on the parent issue. The blocked child's branch is cut from `main` only after every such blocker is squash-merged to `main`. See [process.md](process.md#cross-boundary-blockers).
 
 Do not put the PR on a milestone, and do not assign the issue to one.
+
+## Sub-issues (RFP parent and children)
+
+**Tool availability:** **`gh` CLI** / REST. Mirror a Parent RFP's `Children` and each Child RFP's `Parent` on the issue. Publish the parent first, then the children, then attach each child.
+
+The endpoint takes the child's integer **database id**, not its issue number. The child must belong to the same owner as the parent.
+
+```bash
+# Read the child's database id (an integer, not the issue number).
+gh api repos/greatstrength/tiferet/issues/<child-number> --jq .id
+
+# Attach CHILD to PARENT as a sub-issue, using the id from above.
+gh api repos/greatstrength/tiferet/issues/<parent-number>/sub_issues \
+  -X POST -F sub_issue_id=<child-database-id>
+
+# Move a child that already has another parent.
+gh api repos/greatstrength/tiferet/issues/<parent-number>/sub_issues \
+  -X POST -F sub_issue_id=<child-database-id> -F replace_parent=true
+```
+
+## Verify the wiring
+
+**Tool availability:** **`gh` CLI** / REST. Run after publishing an RFP set, and again before the QA Operator sets Ready. Every `Children` / `Parent` line should show as a sub-issue, and every `Depends on` / `Blocks` line as a blocked-by or blocking edge.
+
+```bash
+# Parent, sub-issue count, and blocked-by / blocking counts for one issue.
+gh api repos/greatstrength/tiferet/issues/<number> \
+  --jq '{number, parent: .parent_issue_url, sub_issues: .sub_issues_summary.total, blocked_by: .issue_dependencies_summary.total_blocked_by, blocking: .issue_dependencies_summary.total_blocking}'
+
+# The sub-issues of a parent, and the issues that block an issue.
+gh api repos/greatstrength/tiferet/issues/<parent-number>/sub_issues --jq '.[].number'
+gh api repos/greatstrength/tiferet/issues/<number>/dependencies/blocked_by --jq '.[].number'
+```
+
+A count that does not match the header is incomplete wiring. Fix it before the RFP leaves Draft.
 
 ## Release Publishing
 
